@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make readable name cards with optional pronunciation. Print up to eight cards per A4 sheet or save a PNG. Free from PUNIPO.">
+  <title>Name cards — PUNIPO Little Tools</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .nc-layout{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:24px;align-items:start}
+    .nc-editor label{display:block;font-weight:650;margin-bottom:10px}.nc-editor textarea{width:100%;box-sizing:border-box;min-height:236px;padding:14px;font:inherit;line-height:1.6;color:#f5f6ff;background:#0c1020;border:1px solid #56607f;border-radius:12px;resize:vertical}
+    .nc-editor textarea:focus{outline:3px solid #ac9bff;outline-offset:3px}.nc-help{font-size:14px;line-height:1.55;color:#bdc4de}.nc-editor .button{margin-top:12px;width:100%}
+    .nc-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.nc-controls .button{min-height:44px}.nc-count{font-size:14px;margin:0 0 12px;color:#bdc4de}.nc-error{padding:10px 0;color:#ffb6bc;line-height:1.5;min-height:24px}.nc-status{color:#d4f782;font-size:14px;min-height:22px}
+    .nc-sheets{display:grid;gap:18px}.nc-sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .nc-card{box-sizing:border-box;min-height:220px;background:#fff;color:#16152c;border:1px solid #d7d8e4;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;position:relative;box-shadow:0 8px 28px #0002}
+    .nc-card-top{height:8px;background:#ac9bff;flex-shrink:0}.nc-content{padding:18px 18px 12px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+    .nc-hello{font-size:12px;font-weight:750;letter-spacing:.14em;color:#605776;margin:0}.nc-name{font-size:clamp(26px,3vw,42px);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin:0;overflow-wrap:anywhere;white-space:normal}.nc-name.nc-long{font-size:27px}.nc-pronunciation{font-size:17px;line-height:1.25;margin:0;color:#5b536b;overflow-wrap:anywhere}
+    .nc-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e8e5f0;padding:10px 18px;font-size:12px;color:#6c637f}.nc-brand strong{font-size:16px;letter-spacing:.08em;color:#3c2b72}.nc-brand span{font-size:12px}
+    button:disabled{opacity:.45;cursor:not-allowed}.nc-print-note{font-size:14px;line-height:1.5;color:#bdc4de;margin-top:18px}
+    @media(max-width:860px){.nc-layout{grid-template-columns:1fr}.nc-editor textarea{min-height:170px}.nc-editor .button{width:auto}.nc-sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.nc-sheet{grid-template-columns:1fr}.nc-name{font-size:42px}.nc-name.nc-long{font-size:29px}.nc-card{min-height:225px}}
+    @page{size:A4 portrait;margin:10mm}
+    @media print{
+      html,body{background:white!important;color:#16152c!important;margin:0!important;padding:0!important;font-size:12pt}
+      header,.tool-intro,.nc-editor,.nc-controls,.nc-count,.nc-error,.nc-status,.nc-print-note,footer{display:none!important}
+      main,.nc-layout,.nc-sheets,.nc-preview{display:block!important;max-width:none!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+      .nc-sheet{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important;break-after:page;padding:0!important;margin:0!important}
+      .nc-sheet:last-child{break-after:auto}.nc-card{height:60mm;min-height:60mm;border:.25mm solid #777;border-radius:3mm;break-inside:avoid;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      .nc-card-top{height:2mm}.nc-content{padding:4mm 5mm 2mm;gap:2mm}.nc-hello{font-size:9pt}.nc-name{font-size:27pt!important;line-height:1.08}.nc-name.nc-long{font-size:18pt!important}.nc-name.nc-verylong{font-size:14pt!important}.nc-pronunciation{font-size:12pt}.nc-pronunciation.nc-pronunciation-long{font-size:9pt;line-height:1.1}.nc-brand{padding:2.5mm 5mm;font-size:9pt}.nc-brand strong{font-size:12pt}.nc-brand span{font-size:8pt}
+    }
+  </style>
+  <script src="namecards.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="index.html"><strong>PUNIPO</strong> <span>Little tools</span></a><a href="index.html">All tools</a></header>
+  <main>
+    <section class="tool-intro"><span class="pill">MAKE AN INTRODUCTION</span><h1>A name worth<br>getting right.</h1><p>Readable name cards, with a little help saying each name. Print them for your next gathering or save a sheet to share.</p></section>
+    <div class="nc-layout">
+      <section class="panel nc-editor" aria-labelledby="names-label">
+        <label id="names-label" for="names">One person per line</label>
+        <textarea id="names" spellcheck="false" aria-describedby="name-help name-error">Alex | AL-eks
+Noor | noor
+Sakura | SAH-koo-rah
+Sam</textarea>
+        <p class="nc-help" id="name-help">Write <strong>Name | pronunciation</strong>, or just a name. Up to 16 people. Names can use any language.</p>
+        <button id="make-cards" class="button" type="button">Make name cards</button>
+        <p class="nc-error" id="name-error" role="alert"></p>
+        <p class="nc-help">Your names stay in this tab. They are not uploaded or saved.</p>
+      </section>
+      <section class="nc-preview" aria-label="Name card preview">
+        <div class="nc-controls"><button id="print-cards" class="button" type="button">Print cards</button><button id="save-cards" class="button" type="button">Save PNG sheet</button></div>
+        <p class="nc-count" id="card-count"></p>
+        <div id="namecard-sheets" class="nc-sheets"></div>
+        <p class="nc-status" id="name-status" role="status" aria-live="polite"></p>
+        <p class="nc-print-note">Print on A4 paper at 100% scale, with browser headers and footers turned off. Up to eight cards fit on each sheet. Cut along the card borders.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
